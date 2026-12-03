@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.ventas.abm.manager.domain.Tienda;
+import com.ventas.abm.manager.exception.EntidadNoEncontradaException;
 import com.ventas.abm.manager.mapper.TiendaMapper;
 import com.ventas.abm.manager.model.TiendaDto;
 import com.ventas.abm.manager.repository.TiendaRepository;
@@ -27,7 +28,7 @@ public class TiendaServiceImpl implements TiendaService {
 	private static final Log logger = LogFactory.getLog(TiendaServiceImpl.class);
 
 	@Override
-	public Tienda deleteTienda(Long idTienda) throws Exception {
+	public Tienda deleteTienda(Long idTienda) {
 		// TODO Auto-generated method stub
 		String logMensaje = "Realizando baja de Tienda ID: " + idTienda;
 		logger.info(logMensaje);
@@ -43,7 +44,7 @@ public class TiendaServiceImpl implements TiendaService {
 		} else {
 			logMensaje = "No existe un Tienda con ID: " + idTienda;
 			logger.error(logMensaje);
-			throw new Exception(logMensaje);
+			throw new EntidadNoEncontradaException(logMensaje);
 		}
 	}
 
@@ -62,7 +63,7 @@ public class TiendaServiceImpl implements TiendaService {
 	}
 
 	@Override
-	public TiendaDto getTiendaByCodigo(String codigo) throws Exception {
+	public TiendaDto getTiendaByCodigo(String codigo) {
 		// TODO Auto-generated method stub
 		Optional<Tienda> tiendaOptional = tiendaRepository.findByCodigo(codigo);
 		if (tiendaOptional.isPresent()) {
@@ -71,12 +72,12 @@ public class TiendaServiceImpl implements TiendaService {
 		} else {
 			String logMensaje = "No se encontró Tienda con el código: " + codigo;
 			logger.error(logMensaje);
-			throw new Exception(logMensaje);
+			throw new EntidadNoEncontradaException(logMensaje);
 		}
 	}
 
 	@Override
-	public List<TiendaDto> getTiendaByDescripcion(String descripcion) throws Exception {
+	public List<TiendaDto> getTiendaByDescripcion(String descripcion) {
 		// TODO Auto-generated method stub
 		List<Tienda> listaTiendas = tiendaRepository.findByDescripcionLike(descripcion);
 		if (!listaTiendas.isEmpty()) {
@@ -85,7 +86,7 @@ public class TiendaServiceImpl implements TiendaService {
 		} else {
 			String logMensaje = "No se encontraron Tiendas con la descripción: " + descripcion;
 			logger.error(logMensaje);
-			throw new Exception(logMensaje);
+			throw new EntidadNoEncontradaException(logMensaje);
 		}
 	}
 

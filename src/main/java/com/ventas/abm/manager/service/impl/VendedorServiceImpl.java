@@ -10,6 +10,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.ventas.abm.manager.domain.Vendedor;
+import com.ventas.abm.manager.exception.EntidadNoEncontradaException;
+import com.ventas.abm.manager.exception.ExisteEntidadCodigoException;
 import com.ventas.abm.manager.mapper.VendedorMapper;
 import com.ventas.abm.manager.model.VendedorDto;
 import com.ventas.abm.manager.repository.VendedorRepository;
@@ -27,7 +29,7 @@ public class VendedorServiceImpl implements VendedorService {
 	private static final Log logger = LogFactory.getLog(VendedorServiceImpl.class);
 
 	@Override
-	public Vendedor createVendedor(Vendedor vendedor) throws Exception {
+	public Vendedor createVendedor(Vendedor vendedor) {
 		// TODO Auto-generated method stub
 		String logMensaje = "Creando registro Vendedor: " + vendedor.getNombre() + " " + vendedor.getApellido();
 		logger.info(logMensaje);
@@ -35,10 +37,9 @@ public class VendedorServiceImpl implements VendedorService {
 		if (!verificarCodigoVendedor.isPresent()) {
 			logMensaje = "Existe un registro con el legajo: " + vendedor.getCodigo();
 			logger.error(logMensaje);
-			throw new Exception(logMensaje);
+			throw new ExisteEntidadCodigoException(logMensaje);
 		}
 		try {
-
 			Vendedor nuevoVendedor = new Vendedor();
 			nuevoVendedor.setNombre(vendedor.getNombre());
 			nuevoVendedor.setApellido(vendedor.getApellido());
@@ -53,23 +54,22 @@ public class VendedorServiceImpl implements VendedorService {
 			logMensaje = "Registrado corretamente Vendedor: " + nuevoVendedor.getIdVendedor();
 			logger.info(logMensaje);
 			return nuevoVendedor;
-		} catch (Exception e) {
+		} catch (RuntimeException e) {
 			// TODO: handle exception
 			logMensaje = e.getMessage();
 			logger.error(logMensaje);
 			e.printStackTrace();
-			throw new Exception(logMensaje);
+			throw new RuntimeException(logMensaje);
 		}
 	}
 
 	@Override
-	public Vendedor modifyVendedor(Vendedor vendedor) throws Exception {
+	public Vendedor modifyVendedor(Vendedor vendedor) {
 		// TODO Auto-generated method stub
 		String logMensaje = "Modificando registro Vendedor: " + vendedor.getIdVendedor();
 		logger.info(logMensaje);
 		Optional<Vendedor> vendedorOptional = vendedorRepository.findById(vendedor.getIdVendedor());
 		if (vendedorOptional.isPresent()) {
-
 			Vendedor vendedorEnBd = vendedorOptional.get();
 			vendedorEnBd.setNombre(vendedor.getNombre());
 			vendedorEnBd.setApellido(vendedor.getApellido());
@@ -88,7 +88,7 @@ public class VendedorServiceImpl implements VendedorService {
 		} else {
 			logMensaje = "No existe un Vendedor con el ID: " + vendedor.getIdVendedor();
 			logger.error(logMensaje);
-			throw new Exception(logMensaje);
+			throw new EntidadNoEncontradaException(logMensaje);
 		}
 	}
 
@@ -97,19 +97,18 @@ public class VendedorServiceImpl implements VendedorService {
 		// TODO Auto-generated method stub
 		String logMensaje = "Baja de vendedor ID: " + idVendedor;
 		logger.info(logMensaje);
-		try {
-			Vendedor vendedor = vendedorRepository.findById(idVendedor).get();
+		Optional<Vendedor> optional = vendedorRepository.findById(idVendedor);
+		if (optional.isPresent()) {
+			Vendedor vendedor = optional.get();
 			vendedor.setFechaBaja(new Date());
 			vendedorRepository.save(vendedor);
 			logMensaje = "Se dio de baja Vendedor ID: " + idVendedor;
 			logger.info(logMensaje);
 			return vendedor;
-		} catch (Exception e) {
-			// TODO: handle exception
-			logMensaje = e.getMessage();
+		} else {
+			logMensaje = "No se encontró Vendedor con el ID " + idVendedor;
 			logger.error(logMensaje);
-			e.printStackTrace();
-			return null;
+			throw new EntidadNoEncontradaException(logMensaje);
 		}
 	}
 
@@ -128,12 +127,13 @@ public class VendedorServiceImpl implements VendedorService {
 	}
 
 	@Override
-	public List<VendedorDto> getVendedorByNombre(String nombre) throws Exception {
+	public List<VendedorDto> getVendedorByNombre(String nombre) {
 		// TODO Auto-generated method stub
 		List<Vendedor> listaVendedores = vendedorRepository.findByNombre(nombre);
 		if (listaVendedores.isEmpty()) {
-			logger.error("No se encontro registros con el nombre: " + nombre);
-			throw new Exception("No se encontro registros con el nombre: " + nombre);
+			String logMensaje = "No se encontro registros con el nombre: " + nombre;
+			logger.error(logMensaje);
+			throw new EntidadNoEncontradaException("No se encontro registros con el nombre: " + nombre);
 		}
 		List<VendedorDto> listaDto = vendedorMapper.mapearListaVendedorDto(listaVendedores);
 
@@ -141,12 +141,13 @@ public class VendedorServiceImpl implements VendedorService {
 	}
 
 	@Override
-	public List<VendedorDto> getVendedorByApellido(String apellido) throws Exception {
+	public List<VendedorDto> getVendedorByApellido(String apellido) {
 		// TODO Auto-generated method stub
 		List<Vendedor> listaVendedores = vendedorRepository.findByApellido(apellido);
 		if (listaVendedores.isEmpty()) {
-			logger.error("No se encontro registros con el apellido: " + apellido);
-			throw new Exception("No se encontro registros con el apellido: " + apellido);
+			String logMensaje = "No se encontro registros con el apellido: " + apellido;
+			logger.error(logMensaje);
+			throw new EntidadNoEncontradaException();
 		}
 		List<VendedorDto> listaDto = vendedorMapper.mapearListaVendedorDto(listaVendedores);
 
@@ -154,7 +155,7 @@ public class VendedorServiceImpl implements VendedorService {
 	}
 
 	@Override
-	public VendedorDto getVendedorByCodigo(Integer codigo) throws Exception {
+	public VendedorDto getVendedorByCodigo(Integer codigo) {
 		// TODO Auto-generated method stub
 		Optional<Vendedor> vendedor = vendedorRepository.findByCodigo(codigo);
 		if (vendedor.isPresent()) {
@@ -163,7 +164,7 @@ public class VendedorServiceImpl implements VendedorService {
 		} else {
 			String logMensaje = "No se encontro Vendedor con el Código " + codigo;
 			logger.error(logMensaje);
-			throw new Exception(logMensaje);
+			throw new EntidadNoEncontradaException(logMensaje);
 		}
 	}
 

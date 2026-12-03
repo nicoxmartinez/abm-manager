@@ -7,12 +7,12 @@ import com.ventas.abm.manager.model.TiendaDto;
 
 public interface TiendaService {
 
-	Tienda deleteTienda(Long idTienda) throws Exception;
+	Tienda deleteTienda(Long idTienda);
 
 	Tienda getTiendaById(Long idTienda);
 
-	TiendaDto getTiendaByCodigo(String codigo) throws Exception;
+	TiendaDto getTiendaByCodigo(String codigo);
 
-	List<TiendaDto> getTiendaByDescripcion(String descripcion) throws Exception;
+	List<TiendaDto> getTiendaByDescripcion(String descripcion);
 
 }

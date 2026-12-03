@@ -7,13 +7,13 @@ import com.ventas.abm.manager.model.PuntoDeVentaDto;
 
 public interface PuntoDeVentaService {
 
-	PuntoDeVenta createPuntoDeVenta(PuntoDeVenta puntoDeVenta) throws Exception;
+	PuntoDeVenta createPuntoDeVenta(PuntoDeVenta puntoDeVenta);
 
-	PuntoDeVenta modifyPuntoDeVenta(PuntoDeVenta puntoDeVenta) throws Exception;
+	PuntoDeVenta modifyPuntoDeVenta(PuntoDeVenta puntoDeVenta);
 
 	PuntoDeVenta getPuntoDeVentaById(Long idPuntoDeVenta);
 
-	PuntoDeVentaDto getPuntoDeVentaByNumeroTerminal(Integer numeroTerminal) throws Exception;
+	PuntoDeVentaDto getPuntoDeVentaByNumeroTerminal(Integer numeroTerminal);
 
-	List<PuntoDeVentaDto> getPuntoDeVentaByNombreTerminal(String nombreTerminal) throws Exception;
+	List<PuntoDeVentaDto> getPuntoDeVentaByNombreTerminal(String nombreTerminal);
 }

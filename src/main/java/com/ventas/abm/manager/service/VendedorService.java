@@ -7,18 +7,18 @@ import com.ventas.abm.manager.model.VendedorDto;
 
 public interface VendedorService {
 
-	Vendedor createVendedor(Vendedor vendedor) throws Exception;
+	Vendedor createVendedor(Vendedor vendedor);
 
-	Vendedor modifyVendedor(Vendedor vendedor) throws Exception;
+	Vendedor modifyVendedor(Vendedor vendedor);
 
 	Vendedor deleteVendedor(long idVendedor);
 
 	Vendedor getVendedorById(Long idVendedor);
 
-	List<VendedorDto> getVendedorByNombre(String nombre) throws Exception;
+	List<VendedorDto> getVendedorByNombre(String nombre);
 
-	List<VendedorDto> getVendedorByApellido(String apellido) throws Exception;
+	List<VendedorDto> getVendedorByApellido(String apellido);
 
-	VendedorDto getVendedorByCodigo(Integer codigo) throws Exception;
+	VendedorDto getVendedorByCodigo(Integer codigo);
 
 }

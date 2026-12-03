@@ -7,18 +7,18 @@ import com.ventas.abm.manager.model.MedioDePagoDto;
 
 public interface MedioDePagoService {
 
-	MedioDePago createMedioDePago(MedioDePago medioDePago) throws Exception;
+	MedioDePago createMedioDePago(MedioDePago medioDePago);
 
-	MedioDePago modifyMedioDePago(MedioDePago medioDePago) throws Exception;
+	MedioDePago modifyMedioDePago(MedioDePago medioDePago);
 
-	MedioDePago deleteMedioDePago(Long idMedioPago) throws Exception;
+	MedioDePago deleteMedioDePago(Long idMedioPago);
 
-	MedioDePago getMedioDePagoById(Long idMedioPago) throws Exception;
+	MedioDePago getMedioDePagoById(Long idMedioPago);
 
-	List<MedioDePagoDto> getAllMedioDePagoHabilitados() throws Exception;
+	List<MedioDePagoDto> getAllMedioDePagoHabilitados();
 
-	MedioDePagoDto getMedioDePagoByCodigo(Integer codigo) throws Exception;
+	MedioDePagoDto getMedioDePagoByCodigo(Integer codigo);
 
-	List<MedioDePagoDto> getMedioDePagoByDetalle(String detalle) throws Exception;
+	List<MedioDePagoDto> getMedioDePagoByDetalle(String detalle);
 
 }

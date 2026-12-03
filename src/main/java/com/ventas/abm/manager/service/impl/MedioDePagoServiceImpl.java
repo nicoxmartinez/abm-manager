@@ -12,6 +12,8 @@ import org.springframework.stereotype.Service;
 import com.ventas.abm.manager.domain.Financiacion;
 import com.ventas.abm.manager.domain.MedioDePago;
 import com.ventas.abm.manager.domain.TipoMedioPago;
+import com.ventas.abm.manager.exception.EntidadNoEncontradaException;
+import com.ventas.abm.manager.exception.ExisteEntidadCodigoException;
 import com.ventas.abm.manager.mapper.MedioDePagoMapper;
 import com.ventas.abm.manager.model.MedioDePagoDto;
 import com.ventas.abm.manager.repository.MedioDePagoRepository;
@@ -33,7 +35,7 @@ public class MedioDePagoServiceImpl implements MedioDePagoService {
 	private static final Log logger = LogFactory.getLog(MedioDePagoServiceImpl.class);
 
 	@Override
-	public MedioDePago createMedioDePago(MedioDePago medioDePago) throws Exception {
+	public MedioDePago createMedioDePago(MedioDePago medioDePago) {
 		// TODO Auto-generated method stub
 		String logMensaje = "Creando registro Medio de Pago: " + medioDePago.getCodigo() + " "
 				+ medioDePago.getDetalle();
@@ -42,7 +44,7 @@ public class MedioDePagoServiceImpl implements MedioDePagoService {
 		if (verificarMedioDePago.isPresent()) {
 			logMensaje = "Existe un Medio de pago con Código: " + medioDePago.getCodigo();
 			logger.error(logMensaje);
-			throw new Exception(logMensaje);
+			throw new ExisteEntidadCodigoException(logMensaje);
 		}
 		MedioDePago medioDePagoNuevo = new MedioDePago();
 		try {
@@ -66,18 +68,18 @@ public class MedioDePagoServiceImpl implements MedioDePagoService {
 			medioDePagoRepository.save(medioDePagoNuevo);
 			logMensaje = "Registrada correctamente Medio de Pago ID: " + medioDePagoNuevo.getIdMedioPago();
 			logger.info(logMensaje);
-		} catch (Exception e) {
+		} catch (RuntimeException e) {
 			// TODO: handle exception
 			logMensaje = e.getMessage();
 			logger.error(logMensaje);
 			e.printStackTrace();
-			throw new Exception(logMensaje);
+			throw new RuntimeException(logMensaje);
 		}
 		return medioDePagoNuevo;
 	}
 
 	@Override
-	public MedioDePago modifyMedioDePago(MedioDePago medioDePago) throws Exception {
+	public MedioDePago modifyMedioDePago(MedioDePago medioDePago) {
 		// TODO Auto-generated method stub
 		String logMensaje = "Modificando registro Medio de Pago ID: " + medioDePago.getIdMedioPago();
 		logger.info(logMensaje);
@@ -111,13 +113,13 @@ public class MedioDePagoServiceImpl implements MedioDePagoService {
 		} else {
 			logMensaje = "No existe un Medio de Pago con ID: " + medioDePago.getIdMedioPago();
 			logger.error(logMensaje);
-			throw new Exception(logMensaje);
+			throw new EntidadNoEncontradaException(logMensaje);
 		}
 
 	}
 
 	@Override
-	public MedioDePago deleteMedioDePago(Long idMedioPago) throws Exception {
+	public MedioDePago deleteMedioDePago(Long idMedioPago) {
 		// TODO Auto-generated method stub
 		String logMensaje = "Realizando baja de Medio de Pago ID: " + idMedioPago;
 		logger.info(logMensaje);
@@ -131,25 +133,25 @@ public class MedioDePagoServiceImpl implements MedioDePagoService {
 		} else {
 			logMensaje = "No se encontró Medio Pago con el ID " + idMedioPago;
 			logger.error(logMensaje);
-			throw new Exception(logMensaje);
+			throw new EntidadNoEncontradaException(logMensaje);
 		}
 	}
 
 	@Override
-	public List<MedioDePagoDto> getAllMedioDePagoHabilitados() throws Exception {
+	public List<MedioDePagoDto> getAllMedioDePagoHabilitados() {
 		// TODO Auto-generated method stub
 		List<MedioDePago> listaMediosDePago = medioDePagoRepository.findAllMedioPagoHabilitados();
 		if (listaMediosDePago.isEmpty()) {
 			String logMensaje = "No se pudo obtener la lista de Medios de Pago";
 			logger.error(logMensaje);
-			throw new Exception(logMensaje);
+			throw new EntidadNoEncontradaException(logMensaje);
 		}
 		List<MedioDePagoDto> listaDto = medioDePagoMapper.mapearListaMedioDePagoDto(listaMediosDePago);
 		return listaDto;
 	}
 
 	@Override
-	public MedioDePago getMedioDePagoById(Long idMedioPago) throws Exception {
+	public MedioDePago getMedioDePagoById(Long idMedioPago) {
 		// TODO Auto-generated method stub
 		MedioDePago medioDePago = new MedioDePago();
 		Optional<MedioDePago> medioDepagoOptional = medioDePagoRepository.findById(idMedioPago);
@@ -163,7 +165,7 @@ public class MedioDePagoServiceImpl implements MedioDePagoService {
 	}
 
 	@Override
-	public MedioDePagoDto getMedioDePagoByCodigo(Integer codigo) throws Exception {
+	public MedioDePagoDto getMedioDePagoByCodigo(Integer codigo) {
 		// TODO Auto-generated method stub
 		Optional<MedioDePago> medioDePagoOptional = medioDePagoRepository.findByCodigo(codigo);
 		if (medioDePagoOptional.isPresent()) {
@@ -172,12 +174,12 @@ public class MedioDePagoServiceImpl implements MedioDePagoService {
 		} else {
 			String logMensaje = "No se encontró Medio de Pago: " + codigo;
 			logger.error(logMensaje);
-			throw new Exception(logMensaje);
+			throw new EntidadNoEncontradaException(logMensaje);
 		}
 	}
 
 	@Override
-	public List<MedioDePagoDto> getMedioDePagoByDetalle(String detalle) throws Exception {
+	public List<MedioDePagoDto> getMedioDePagoByDetalle(String detalle) {
 		// TODO Auto-generated method stub
 		List<MedioDePago> listaMedioDePago = medioDePagoRepository.findByDetalleLikeAndFechaBajaIsNull(detalle);
 		if (!listaMedioDePago.isEmpty()) {
@@ -186,7 +188,7 @@ public class MedioDePagoServiceImpl implements MedioDePagoService {
 		} else {
 			String logMensaje = "No se encontró Medio de Pago: " + detalle;
 			logger.error(logMensaje);
-			throw new Exception(logMensaje);
+			throw new EntidadNoEncontradaException(logMensaje);
 		}
 	}
 

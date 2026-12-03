@@ -10,6 +10,8 @@ import org.springframework.stereotype.Service;
 
 import com.ventas.abm.manager.domain.Local;
 import com.ventas.abm.manager.domain.PuntoDeVenta;
+import com.ventas.abm.manager.exception.EntidadNoEncontradaException;
+import com.ventas.abm.manager.exception.ExisteEntidadCodigoException;
 import com.ventas.abm.manager.mapper.PuntoDeVentaMapper;
 import com.ventas.abm.manager.model.PuntoDeVentaDto;
 import com.ventas.abm.manager.repository.PuntoDeVentaRepository;
@@ -31,7 +33,7 @@ public class PuntoDeVentaServiceImpl implements PuntoDeVentaService {
 	private static final Log logger = LogFactory.getLog(PuntoDeVentaServiceImpl.class);
 
 	@Override
-	public PuntoDeVenta createPuntoDeVenta(PuntoDeVenta puntoDeVenta) throws Exception {
+	public PuntoDeVenta createPuntoDeVenta(PuntoDeVenta puntoDeVenta) {
 		// TODO Auto-generated method stub
 		String logMensaje = "Creando registro de Punto de Venta: " + puntoDeVenta.getNumeroTerminal() + " "
 				+ puntoDeVenta.getNombreTerminal();
@@ -43,7 +45,7 @@ public class PuntoDeVentaServiceImpl implements PuntoDeVentaService {
 			if (verificarNumeroDePunto.isPresent()) {
 				logMensaje = "Existe un Punto de Venta con el número de terminal" + puntoDeVenta.getNombreTerminal();
 				logger.error(logMensaje);
-				throw new Exception(logMensaje);
+				throw new ExisteEntidadCodigoException(logMensaje);
 			}
 		} else {
 			logMensaje = "El Número del Punto de Venta es obligatorio";
@@ -65,19 +67,19 @@ public class PuntoDeVentaServiceImpl implements PuntoDeVentaService {
 			puntoDeVentaRepository.save(puntoDeVentaNuevo);
 			logMensaje = "Registrada correctamente Punto de Venta: " + puntoDeVentaNuevo.getIdPuntoDeVenta();
 			logger.info(logMensaje);
-		} catch (Exception e) {
+		} catch (RuntimeException e) {
 			// TODO: handle exception
 			logMensaje = e.getMessage();
 			logger.error(logMensaje);
 			e.printStackTrace();
-			throw new Exception(logMensaje);
+			throw new RuntimeException(logMensaje);
 
 		}
 		return puntoDeVentaNuevo;
 	}
 
 	@Override
-	public PuntoDeVenta modifyPuntoDeVenta(PuntoDeVenta puntoDeVenta) throws Exception {
+	public PuntoDeVenta modifyPuntoDeVenta(PuntoDeVenta puntoDeVenta) {
 		// TODO Auto-generated method stub
 		String logMensaje = "Modificando registro Tienda ID: " + puntoDeVenta.getIdPuntoDeVenta();
 		logger.info(logMensaje);
@@ -104,7 +106,7 @@ public class PuntoDeVentaServiceImpl implements PuntoDeVentaService {
 		} else {
 			logMensaje = "No existe un Punto de Venta con ID: " + puntoDeVenta.getIdPuntoDeVenta();
 			logger.error(logMensaje);
-			throw new Exception(logMensaje);
+			throw new EntidadNoEncontradaException(logMensaje);
 		}
 	}
 
@@ -122,7 +124,7 @@ public class PuntoDeVentaServiceImpl implements PuntoDeVentaService {
 	}
 
 	@Override
-	public PuntoDeVentaDto getPuntoDeVentaByNumeroTerminal(Integer numeroTerminal) throws Exception {
+	public PuntoDeVentaDto getPuntoDeVentaByNumeroTerminal(Integer numeroTerminal) {
 		// TODO Auto-generated method stub
 		Optional<PuntoDeVenta> puntoDeVentaOptional = puntoDeVentaRepository.findByNumeroTerminal(numeroTerminal);
 		if (puntoDeVentaOptional.isPresent()) {
@@ -131,12 +133,12 @@ public class PuntoDeVentaServiceImpl implements PuntoDeVentaService {
 		} else {
 			String logMensaje = "No se encontró Punto de Venta con el Número de terminal: " + numeroTerminal;
 			logger.error(logMensaje);
-			throw new Exception(logMensaje);
+			throw new EntidadNoEncontradaException(logMensaje);
 		}
 	}
 
 	@Override
-	public List<PuntoDeVentaDto> getPuntoDeVentaByNombreTerminal(String nombreTerminal) throws Exception {
+	public List<PuntoDeVentaDto> getPuntoDeVentaByNombreTerminal(String nombreTerminal) {
 		// TODO Auto-generated method stub
 		List<PuntoDeVenta> listaPuntosDeVenta = puntoDeVentaRepository.findByNombreTerminalLike(nombreTerminal);
 		if (!listaPuntosDeVenta.isEmpty()) {
@@ -145,7 +147,7 @@ public class PuntoDeVentaServiceImpl implements PuntoDeVentaService {
 		} else {
 			String logMensaje = "No se encontraron Punto de Venta con el nombre de terminal: " + nombreTerminal;
 			logger.error(logMensaje);
-			throw new Exception(logMensaje);
+			throw new EntidadNoEncontradaException(logMensaje);
 		}
 	}
 
